@@ -7,7 +7,7 @@ Unit of observation is a check point. Clusters are represented by missions that 
 ## Sample size
 Each mission will include an unequal number of check points. Numerically, we should have 150 missions, each of which will include 5-30 check points. Note: unequal number is more realistic as in real-life scenarios, a larger terrain requires more check points.
 ## Conditions (variables and levels)
-Terrain (forest, meadow, steppe); Altitude (high, medium, low); Lighting (bright, medium, dim). These conditions will vary across missions. Within each mission drone altitude will be fixed. Lighting refers to natural lighting and given that drone flight lasts 15-20 minutes it won't vary within missions.
+Terrain (forest, meadow, steppe); Altitude (300-1000 m), typical for fixed-wing drones; Lighting (bright, medium, dim). These conditions will vary across missions. Within each mission drone altitude will be fixed. Lighting refers to natural lighting and given that drone flight lasts 15-20 minutes it won't vary within missions.
 ## How conditions affect error
 The higher the altitude the larger the positional error is. Poor lighting prevents accurate image capturing. Terrain complexity makes positional error large: forest > meadow > steppe. 
 ## True effect of v2 (overall and where it differs)

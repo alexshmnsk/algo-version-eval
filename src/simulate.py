@@ -26,3 +26,8 @@ missions = simulate_missions(rng, n)
 print(missions["altitude_m"].min())
 print(missions["altitude_m"].max())
 print(missions.head())
+
+def simulate_points(missions):
+    idx = missions.index.repeat(missions["num_points"])
+    points = missions.loc[idx].reset_index(drop=True)
+    return points
