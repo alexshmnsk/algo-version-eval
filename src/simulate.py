@@ -1,3 +1,4 @@
+# %%
 import numpy as np
 import pandas as pd
 
@@ -18,16 +19,24 @@ def simulate_missions(rng, n):
     })
     return missions
 
+def simulate_points(missions):
+    idx = missions.index.repeat(missions["num_points"])
+    points = missions.loc[idx].reset_index(drop=True)
+    points["point_id"] = points.groupby("mission_id").cumcount() + 1
+    return points
+
 rng = np.random.default_rng(SEED)
 n = N_MISSIONS
 
 missions = simulate_missions(rng, n)
+points = simulate_points(missions)
 
 print(missions["altitude_m"].min())
 print(missions["altitude_m"].max())
 print(missions.head())
+print(missions["num_points"].sum())
+print(missions["num_points"].head())
 
-def simulate_points(missions):
-    idx = missions.index.repeat(missions["num_points"])
-    points = missions.loc[idx].reset_index(drop=True)
-    return points
+print(points[points["mission_id"] == "M_001"])
+print(len(points) == missions["num_points"].sum())
+# %%
