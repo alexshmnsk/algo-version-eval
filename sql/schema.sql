@@ -5,7 +5,7 @@ CREATE TABLE missions (
     lighting TEXT NOT NULL
 );
 
-CREATE TABLE check_points (
+CREATE TABLE points (
     mission_id TEXT NOT NULL,
     point_id INTEGER NOT NULL,
     err_v1 REAL NOT NULL,
