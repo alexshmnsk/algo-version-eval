@@ -8,7 +8,7 @@ from simulate import (
     SEED, N_MISSIONS, simulate_missions, simulate_points, simulate_errors
 )
 
-DB_PATH = "data/missions.db"
+DB_PATH = "data/missions_points.db"
 SCHEMA_PATH = "sql/schema.sql"
 
 def create_database(db_path, schema_path):
