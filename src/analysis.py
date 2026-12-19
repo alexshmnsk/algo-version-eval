@@ -5,10 +5,13 @@ import numpy as np
 import statsmodels.formula.api as smf
 
 DB_PATH = "data/missions_points.db"
+MAIN_FORMULA = "d ~ forest_dummy"
+MODIFIERS_FORMULA = "d ~ forest_dummy + C(lighting) + np.log(altitude_m / 300)"
+MIN_REDUCTION = 0.10
 
 def load_data(db_path):
     conn = sqlite3.connect(db_path)
-    missions_points_df = pd.read_sql("""
+    df = pd.read_sql("""
         SELECT points.mission_id, 
                points.point_id, 
                points.err_v1, 
@@ -19,26 +22,41 @@ def load_data(db_path):
         FROM points JOIN missions ON points.mission_id = missions.mission_id
     """, conn)
     conn.close()
-    return missions_points_df
-
-#%%
-def add_paired_difference(df):
-    df["d"] = np.log(df["err_v2"]) - np.log(df["err_v1"])
     return df
 
 #%%
+def prepare_df(df):
+    df["d"] = np.log(df["err_v2"]) - np.log(df["err_v1"])
+    df["forest_dummy"] = (df["terrain"] == "forest").astype(int)
+    return df
+
+#%%
+def fit_clustered(formula, df):
+    model_cluster = smf.ols(formula, data=df).fit(cov_type="cluster", cov_kwds={"groups": df["mission_id"]})
+    return model_cluster
+
+def decision_rule(model):
+    result = model.t_test("Intercept + forest_dummy = 0")
+    log_low,log_high = result.conf_int()[0]
+    reduction_low = 1 - np.exp(log_high)
+    reduction_high = 1 - np.exp(log_low)
+    print(f"Reduction in forest: {reduction_low:.1%} to {reduction_high:.1%}")
+    if reduction_low >= MIN_REDUCTION:
+        decision = "adopt v2" 
+    else: 
+        decision = "keep v1"
+    print(f"Decision: {decision}")
+    return decision
+
 if __name__ == "__main__":
-    missions_points_df = load_data(DB_PATH)
-    missions_points_df = add_paired_difference(missions_points_df)
-    print(missions_points_df.groupby(missions_points_df["terrain"] == "forest")["d"].mean())
-    missions_points_df["forest_dummy"] = (missions_points_df["terrain"] == "forest").astype(int)
-    model = smf.ols("d ~ forest_dummy", data = missions_points_df).fit()
-    model_cluster = smf.ols("d ~ forest_dummy", data = missions_points_df).fit(cov_type="cluster", cov_kwds={"groups": missions_points_df["mission_id"]})
+    df = load_data(DB_PATH)
+    df = prepare_df(df)
+    model = smf.ols(MAIN_FORMULA, data=df).fit()
+    model_cluster1 = fit_clustered(MAIN_FORMULA, df)
+    decision = decision_rule(model_cluster1)
     print(model.bse)
-    print(model_cluster.bse)
-    print(model_cluster.bse / model.bse)
-    result = model_cluster.t_test("Intercept + forest_dummy = 0")
-    result.conf_int()
-    model_cluster2 = smf.ols("d ~ forest_dummy + C(lighting, Treatment(reference='bright')) + np.log(altitude_m / 300)", data = missions_points_df).fit(cov_type="cluster", cov_kwds={"groups": missions_points_df["mission_id"]})
+    print(model_cluster1.bse)
+    print(model_cluster1.bse / model.bse)
+    model_cluster2 = fit_clustered(MODIFIERS_FORMULA, df)
     print(model_cluster2.summary())
 # %%
