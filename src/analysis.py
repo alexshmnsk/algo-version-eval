@@ -2,6 +2,7 @@
 import pandas as pd
 import sqlite3
 import numpy as np
+import statsmodels.formula.api as smf
 
 DB_PATH = "data/missions_points.db"
 
@@ -30,4 +31,10 @@ if __name__ == "__main__":
     missions_points_df = load_data(DB_PATH)
     missions_points_df = add_paired_difference(missions_points_df)
     print(missions_points_df.groupby(missions_points_df["terrain"] == "forest")["d"].mean())
+    missions_points_df["forest_dummy"] = (missions_points_df["terrain"] == "forest").astype(int)
+    model = smf.ols("d ~ forest_dummy", data = missions_points_df).fit()
+    model_cluster = smf.ols("d ~ forest_dummy", data = missions_points_df).fit(cov_type="cluster", cov_kwds={"groups": missions_points_df["mission_id"]})
+    print(model.bse)
+    print(model_cluster.bse)
+    print(model_cluster.bse / model.bse)
 # %%
