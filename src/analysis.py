@@ -37,4 +37,8 @@ if __name__ == "__main__":
     print(model.bse)
     print(model_cluster.bse)
     print(model_cluster.bse / model.bse)
+    result = model_cluster.t_test("Intercept + forest_dummy = 0")
+    result.conf_int()
+    model_cluster2 = smf.ols("d ~ forest_dummy + C(lighting, Treatment(reference='bright')) + np.log(altitude_m / 300)", data = missions_points_df).fit(cov_type="cluster", cov_kwds={"groups": missions_points_df["mission_id"]})
+    print(model_cluster2.summary())
 # %%
