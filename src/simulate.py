@@ -65,11 +65,15 @@ def simulate_errors(rng, missions, points):
     points["err_v2"] = np.exp(points["log_err_v2"])
     return points
 
-if __name__ == "__main__":
-    rng = np.random.default_rng(SEED)
+def simulate_df(rng):
     n = N_MISSIONS
     missions = simulate_missions(rng, n)
     points = simulate_points(missions)
     points = simulate_errors(rng, missions, points)
+    return points
 
+if __name__ == "__main__":
+    rng = np.random.default_rng(SEED)
+    points = simulate_df(rng)
+    print(points.shape)
 # %%
