@@ -1,6 +1,6 @@
 #%%
 from simulate import V2_OUT_FOREST, V2_ADD_FOREST, simulate_df
-from analysis import MAIN_FORMULA, prepare_df, fit_clustered
+from analysis import MAIN_FORMULA, MIN_REDUCTION, prepare_df, fit_clustered
 
 import numpy as np
 import pandas as pd
@@ -23,8 +23,6 @@ def run_one(seed):
     return estimate, se_naive, se_cluster
 
 
-
-
 if __name__ == "__main__":
     results = []
     for i in range(N_SIMS):
@@ -37,9 +35,12 @@ if __name__ == "__main__":
     high_cluster = results_df["estimate"] + 1.96 * results_df["se_cluster"]
     covered_naive = (TRUE_EFFECT >= low_naive) & (TRUE_EFFECT <= high_naive)
     covered_cluster = (TRUE_EFFECT >= low_cluster) & (TRUE_EFFECT <= high_cluster)
+    reduction_low = 1 - np.exp(high_cluster)
+    adopt = (reduction_low >= MIN_REDUCTION)
     print(f"Mean estimate: {results_df['estimate'].mean():.4f}, True effect: {TRUE_EFFECT:.4f}")
     print(f"Mean clustered SE: {results_df['se_cluster'].mean():.4f}")
     print(f"True SE (SD of estimates): {results_df['estimate'].std():.4f}")
     print(f"Coverage (naive SE): {covered_naive.mean():.1%}")
     print(f"Coverage (clustered SE): {covered_cluster.mean():.1%}")
+    print(f"Power: {adopt.mean():.1%}")
 # %%
