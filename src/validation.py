@@ -26,6 +26,11 @@ def run_one(seed):
     alt_pval = model_mod_cluster.pvalues["np.log(altitude_m / 300)"]
     return estimate, se_naive, se_cluster, light_m_pval, light_d_pval, alt_pval
 
+def coverage(df, se):
+    low = df["estimate"] - 1.96 * df[se]
+    high = df["estimate"] + 1.96 * df[se]
+    covered = (TRUE_EFFECT >= low) & (TRUE_EFFECT <= high)
+    return covered.mean()
 
 if __name__ == "__main__":
     results = []
@@ -34,13 +39,9 @@ if __name__ == "__main__":
         results.append(result)    
     results_df = pd.DataFrame(results, columns=["estimate", "se_naive", "se_cluster", 
                                                 "p_lig_medium", "p_lig_dim", "p_altitude"])
-    low_naive = results_df["estimate"] - 1.96 * results_df["se_naive"]
-    high_naive = results_df["estimate"] + 1.96 * results_df["se_naive"]
-    low_cluster = results_df["estimate"] - 1.96 * results_df["se_cluster"]
-    high_cluster = results_df["estimate"] + 1.96 * results_df["se_cluster"]
-    covered_naive = (TRUE_EFFECT >= low_naive) & (TRUE_EFFECT <= high_naive)
-    covered_cluster = (TRUE_EFFECT >= low_cluster) & (TRUE_EFFECT <= high_cluster)
-    reduction_low = 1 - np.exp(high_cluster)
+    coverage_naive = coverage(results_df, "se_naive")
+    coverage_cluster = coverage(results_df, "se_cluster")
+    reduction_low = 1 - np.exp(results_df["estimate"] + 1.96 * results_df["se_cluster"])
     adopt = (reduction_low >= MIN_REDUCTION)
     sgnf_medium = (results_df["p_lig_medium"] < 0.05) 
     sgnf_dim = (results_df["p_lig_dim"] < 0.05)
@@ -48,11 +49,12 @@ if __name__ == "__main__":
     print(f"Mean estimate: {results_df['estimate'].mean():.4f}, True effect: {TRUE_EFFECT:.4f}")
     print(f"Mean clustered SE: {results_df['se_cluster'].mean():.4f}")
     print(f"True SE (SD of estimates): {results_df['estimate'].std():.4f}")
-    print(f"Coverage (naive SE): {covered_naive.mean():.1%}")
-    print(f"Coverage (clustered SE): {covered_cluster.mean():.1%}")
+    print(f"Coverage (naive SE): {coverage_naive:.1%}")
+    print(f"Coverage (clustered SE): {coverage_cluster:.1%}")
     print(f"Power: {adopt.mean():.1%}")
     print(f"Share of false positive medium lighting: {sgnf_medium.mean():.1%}")
     print(f"Share of false positive dim lighting: {sgnf_dim.mean():.1%}")
     print(f"Share of false positive altitude: {sgnf_alt.mean():.1%}")
     print(f"At least one false positive (of 3 conditions): {(sgnf_medium | sgnf_dim | sgnf_alt).mean():.1%}")
+    results_df.to_csv("data/validation_results.csv", index=False)
 # %%
