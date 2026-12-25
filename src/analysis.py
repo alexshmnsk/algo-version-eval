@@ -1,4 +1,4 @@
-#%%
+# %%
 import pandas as pd
 import sqlite3
 import numpy as np
@@ -24,20 +24,20 @@ def load_data(db_path):
     conn.close()
     return df
 
-#%%
+# %%
 def prepare_df(df):
     df["d"] = np.log(df["err_v2"]) - np.log(df["err_v1"])
     df["forest_dummy"] = (df["terrain"] == "forest").astype(int)
     return df
 
-#%%
+# %%
 def fit_clustered(formula, df):
     model_cluster = smf.ols(formula, data=df).fit(cov_type="cluster", cov_kwds={"groups": df["mission_id"]})
     return model_cluster
 
 def decision_rule(model):
     result = model.t_test("Intercept + forest_dummy = 0")
-    log_low,log_high = result.conf_int()[0]
+    log_low, log_high = result.conf_int()[0]
     reduction_low = 1 - np.exp(log_high)
     reduction_high = 1 - np.exp(log_low)
     print(f"Reduction in forest: {reduction_low:.1%} to {reduction_high:.1%}")

@@ -1,4 +1,4 @@
-#%%
+# %%
 from simulate import V2_OUT_FOREST, V2_ADD_FOREST, simulate_df
 from analysis import MAIN_FORMULA, MODIFIERS_FORMULA, MIN_REDUCTION, prepare_df, fit_clustered
 
@@ -44,7 +44,7 @@ if __name__ == "__main__":
     adopt = (reduction_low >= MIN_REDUCTION)
     sgnf_medium = (results_df["p_lig_medium"] < 0.05) 
     sgnf_dim = (results_df["p_lig_dim"] < 0.05)
-    sgnf_alt =  (results_df["p_altitude"] < 0.05)
+    sgnf_alt = (results_df["p_altitude"] < 0.05)
     print(f"Mean estimate: {results_df['estimate'].mean():.4f}, True effect: {TRUE_EFFECT:.4f}")
     print(f"Mean clustered SE: {results_df['se_cluster'].mean():.4f}")
     print(f"True SE (SD of estimates): {results_df['estimate'].std():.4f}")

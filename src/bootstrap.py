@@ -1,8 +1,7 @@
-#%%
+# %%
 from analysis import DB_PATH, load_data, prepare_df
 import pandas as pd
 import numpy as np
-import sqlite3
 
 BOOT_SEED = 2026
 N_BOOT = 1000
@@ -28,3 +27,5 @@ if __name__ == "__main__":
     reduction_high = 1 - np.exp(log_low)
     print(f"Bootstrap SE (log scale): {np.std(estimates):.4f}")
     print(f"Bootstrap reduction in forest: {reduction_low:.1%} to {reduction_high:.1%}")
+
+# %%
