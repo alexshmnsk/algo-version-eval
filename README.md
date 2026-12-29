@@ -64,7 +64,7 @@ The analysis was repeated on 500 simulated datasets with a known true effect. Th
 - **Simulated data.** Parameters are assumed, not estimated from real data. In reality, conditions may be more numerous and more complex (e.g. mixed terrain, wind speed).
 - **Errors are simulated directly.** Positional errors are generated as numbers, not computed from 3D-model coordinates, and the noise is exactly normal on the log scale. Real errors may have heavier tails (rare very large misses), which would call for re-checking the coverage.
 - **Clustered SEs are slightly too small.** Clustered 95% CIs contain the true effect in 91.4% of simulations rather than 95%: with only ~50 forest clusters of unequal size, the clustered SE formula slightly underestimates the true SE (0.0089 vs 0.0099). This does not affect the decision, as the lower bound (19.2%) is far above the 10% threshold.
-- **"21% reduction" is a typical, not an average, reduction.** It is estimated on the log scale, so it describes the typical ratio of v2 to v1 errors, not the change in the mean error in metres.
+- **The 21% reduction is a geometric-mean reduction.** It is estimated on the log scale, so it describes the average ratio of v2 to v1 errors, not the change in the mean error in metres. Here the two are close, but in general they can differ.
 - **The 10% threshold is an assumption**, not a figure provided by Farsight.
 - **The decision rule was fixed before the analysis** and documented in `docs/design.md`, but this is not external preregistration.
 
